@@ -1,0 +1,5 @@
+[
+  {"model": "api.jogo", "pk": 1, "fields": {"titulo": "The Legend of Zelda: Breath of the Wild", "plataforma": "Nintendo Switch", "nota": 10, "zerado": true}},
+  {"model": "api.jogo", "pk": 2, "fields": {"titulo": "Hollow Knight", "plataforma": "PC", "nota": 9, "zerado": false}},
+  {"model": "api.jogo", "pk": 3, "fields": {"titulo": "God of War", "plataforma": "PlayStation 4", "nota": 10, "zerado": false}}
+]
