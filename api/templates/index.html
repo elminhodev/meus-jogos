@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meus Jogos</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #1e1e2e; color: #eee; max-width: 680px; margin: 0 auto; padding: 30px 16px; }
+    h1 { text-align: center; margin-bottom: 4px; }
+    .sub { text-align: center; color: #9a9ab5; margin-top: 0; }
+    form { display: flex; gap: 8px; flex-wrap: wrap; background: #2b2b40; padding: 14px; border-radius: 12px; }
+    input { flex: 1 1 140px; padding: 10px; border-radius: 8px; border: 1px solid #44445f; background: #1e1e2e; color: #eee; }
+    input:focus { outline: 2px solid #7c5cff; }
+    button { padding: 10px 14px; border: none; border-radius: 8px; background: #7c5cff; color: #fff; cursor: pointer; font-weight: 600; }
+    button:hover { background: #6a49f0; }
+    button.sec { background: #3d3d5c; }
+    button.sec:hover { background: #4b4b70; }
+    button.del { background: #d9534f; }
+    button.del:hover { background: #c0413d; }
+    #erro { color: #ff6b6b; min-height: 22px; margin: 10px 0; text-align: center; }
+    ul { padding: 0; }
+    li { list-style: none; background: #2b2b40; padding: 14px; margin: 10px 0; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-left: 5px solid #ffb347; }
+    li.zerado { border-left-color: #4cd68a; }
+    .info small { color: #9a9ab5; }
+    .badge { font-size: 12px; margin-left: 6px; }
+    .vazio { text-align: center; color: #9a9ab5; }
+  </style>
+</head>
+<body>
+  <h1>🎮 Meus Jogos</h1>
+  <p class="sub">Meu backlog de games</p>
+
+  <form id="form">
+    <input id="titulo" placeholder="Título">
+    <input id="plataforma" placeholder="Plataforma">
+    <input id="nota" type="number" placeholder="Nota (0 a 10)">
+    <button>Cadastrar</button>
+  </form>
+  <p id="erro"></p>
+
+  <ul id="lista"></ul>
+
+<script>
+const API = '/api/jogos/';
+const JSON_HEADERS = {'Content-Type': 'application/json'};
+
+async function carregar() {
+  const resp = await fetch(API);
+  const lista = await resp.json();
+  const ul = document.getElementById('lista');
+  ul.innerHTML = '';
+
+  if (lista.length === 0) {
+    ul.innerHTML = '<p class="vazio">Nenhum jogo cadastrado ainda.</p>';
+    return;
+  }
+
+  lista.forEach(j => {
+    const li = document.createElement('li');
+    if (j.zerado) li.classList.add('zerado');
+
+    const info = document.createElement('div');
+    info.className = 'info';
+    const titulo = document.createElement('strong');
+    titulo.textContent = j.titulo;
+    const badge = document.createElement('span');
+    badge.className = 'badge';
+    badge.textContent = j.zerado ? '✅ Zerado' : '⏳ Na fila';
+    const detalhes = document.createElement('div');
+    const small = document.createElement('small');
+    small.textContent = `${j.plataforma} · nota ${j.nota}`;
+    detalhes.appendChild(small);
+    info.append(titulo, badge, detalhes);
+
+    const acoes = document.createElement('div');
+
+    const btnZerar = document.createElement('button');
+    btnZerar.className = 'sec';
+    btnZerar.textContent = j.zerado ? 'Desmarcar' : 'Zerei!';
+    btnZerar.onclick = async () => {
+      await fetch(API + j.id + '/', {
+        method: 'PUT',
+        headers: JSON_HEADERS,
+        body: JSON.stringify({...j, zerado: !j.zerado})
+      });
+      carregar();
+    };
+
+    const btnExcluir = document.createElement('button');
+    btnExcluir.className = 'del';
+    btnExcluir.textContent = 'Excluir';
+    btnExcluir.style.marginLeft = '6px';
+    btnExcluir.onclick = async () => {
+      await fetch(API + j.id + '/', {method: 'DELETE'});
+      carregar();
+    };
+
+    acoes.append(btnZerar, btnExcluir);
+    li.append(info, acoes);
+    ul.appendChild(li);
+  });
+}
+
+document.getElementById('form').onsubmit = async (e) => {
+  e.preventDefault();
+  const resp = await fetch(API, {
+    method: 'POST',
+    headers: JSON_HEADERS,
+    body: JSON.stringify({
+      titulo: document.getElementById('titulo').value,
+      plataforma: document.getElementById('plataforma').value,
+      nota: document.getElementById('nota').value
+    })
+  });
+  const dados = await resp.json();
+  document.getElementById('erro').textContent = resp.ok ? '' : dados.erro;
+  if (resp.ok) { e.target.reset(); carregar(); }
+};
+
+carregar();
+</script>
+</body>
+</html>
