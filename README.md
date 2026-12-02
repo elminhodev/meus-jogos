@@ -23,7 +23,7 @@ Acesse em: http://127.0.0.1:8000/admin/
 
 ## 🗄️ Banco de dados
 
-Usei o arquivo `db.sqlite3`, já com 3 jogos cadastrados.
+Usei o arquivo `db.sqlite3`
 
 ## 📡 Rotas da API
 
